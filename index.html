@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ShabaymaKonter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0c10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Konter">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+html,body{margin:0;height:100%;background:#0b0c10;color:#f2f3f7;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{position:fixed;left:0;right:0;top:0;bottom:env(safe-area-inset-bottom,0);width:100%;height:calc(100% - env(safe-area-inset-bottom,0px));border:0;background:#0b0c10}
+.ov{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;background:#0b0c10;transition:opacity .25s,visibility .25s}
+.ov.done{opacity:0;visibility:hidden;pointer-events:none}
+.logo{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;font-size:44px;font-weight:800;background:linear-gradient(135deg,#9b8cff,#5a44e6);box-shadow:0 18px 44px -12px rgba(122,85,255,.7)}
+.sp{width:26px;height:26px;border-radius:50%;border:3px solid #262a34;border-top-color:#9b8cff;animation:r .8s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+p{margin:0;color:#8b90a0;max-width:300px}b{color:#f2f3f7}
+button{font:inherit;font-weight:700;color:#120a33;background:linear-gradient(135deg,#a99bff,#7a5bff);border:0;border-radius:14px;padding:12px 22px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<iframe id="app" title="ShabaymaKonter" allow="clipboard-write; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<div class="ov" id="boot"><div class="logo">S</div><div class="sp" id="sp"></div><p id="msg">Memuat aplikasi…</p><button id="retry" class="hide">Coba lagi</button></div>
+<script src="config.js"></script>
+<script>
+(function () {
+  var f = document.getElementById('app'), boot = document.getElementById('boot'), msg = document.getElementById('msg'),
+      sp = document.getElementById('sp'), retry = document.getElementById('retry'), url = String(window.APP_URL || '').trim(), timer;
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[^\/\s]+\/exec$/.test(url)) {
+    sp.classList.add('hide');
+    msg.innerHTML = 'Alamat aplikasi belum diatur.<br>Buka <b>config.js</b>, isi <b>APP_URL</b> dengan alamat Web App (berakhiran <b>/exec</b>), lalu muat ulang.';
+    return;
+  }
+  function fail(text) { sp.classList.add('hide'); msg.textContent = text; retry.classList.remove('hide'); boot.classList.remove('done'); }
+  function load() {
+    retry.classList.add('hide'); sp.classList.remove('hide'); msg.textContent = 'Memuat aplikasi…'; boot.classList.remove('done');
+    if (!navigator.onLine) { fail('Tidak ada koneksi internet. Aplikasi butuh internet untuk memuat data.'); return; }
+    clearTimeout(timer); timer = setTimeout(function () { fail('Pemuatan terlalu lama. Periksa koneksi internet Anda.'); }, 20000);
+    f.src = url;
+  }
+  f.addEventListener('load', function () { if (f.src && f.src !== 'about:blank') { clearTimeout(timer); boot.classList.add('done'); } });
+  retry.addEventListener('click', load);
+  window.addEventListener('online', function () { if (!retry.classList.contains('hide')) load(); });
+  load();
+})();
+</script>
+</body>
+</html>
